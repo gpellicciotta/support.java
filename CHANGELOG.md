@@ -15,7 +15,8 @@ All releases are available on [GitHub Packages](https://github.com/gpellicciotta
 
 ---
 
-## v1.1.1-pre
+## v1.2.0-pre
+- BackEnd: Added `MailMessageBuilder.alternativeBody` to send an HTML body with a plain-text alternative as `multipart/alternative`.
 
 ---
 

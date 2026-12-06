@@ -31,6 +31,8 @@ public class MailMessageBuilder implements AutoCloseable {
     this.bcc.clear();
     this.subject = null;
     this.body = null;
+    this.bodyMimeType = null;
+    this.plainTextAlternative = null;
     this.attachments.clear();
   }
 
@@ -45,6 +47,7 @@ public class MailMessageBuilder implements AutoCloseable {
   private String subject;
   private String body;
   private String bodyMimeType;
+  private String plainTextAlternative;
   private List<MailAttachment> attachments = new ArrayList<>();;
 
   /**
@@ -183,6 +186,7 @@ public class MailMessageBuilder implements AutoCloseable {
   public MailMessageBuilder plainTextBody(File bodyFile) throws IOException {
     this.body = FileUtils.readTextFile(bodyFile);
     this.bodyMimeType = "text/plain";
+    this.plainTextAlternative = null;
     return this;
   }
 
@@ -195,6 +199,7 @@ public class MailMessageBuilder implements AutoCloseable {
   public MailMessageBuilder plainTextBody(String body) {
     this.body = body;
     this.bodyMimeType = "text/plain";
+    this.plainTextAlternative = null;
     return this;
   }
 
@@ -208,6 +213,7 @@ public class MailMessageBuilder implements AutoCloseable {
   public MailMessageBuilder htmlTextBody(File bodyFile) throws IOException {
     this.body = FileUtils.readTextFile(bodyFile);
     this.bodyMimeType = "text/html";
+    this.plainTextAlternative = null;
     return this;
   }
 
@@ -220,6 +226,7 @@ public class MailMessageBuilder implements AutoCloseable {
   public MailMessageBuilder htmlTextBody(String body) {
     this.body = body;
     this.bodyMimeType = "text/html";
+    this.plainTextAlternative = null;
     return this;
   }
 
@@ -233,6 +240,7 @@ public class MailMessageBuilder implements AutoCloseable {
   public MailMessageBuilder body(String mimeType, String body) {
     this.body = body;
     this.bodyMimeType = mimeType;
+    this.plainTextAlternative = null;
     return this;
   }
 
@@ -247,6 +255,7 @@ public class MailMessageBuilder implements AutoCloseable {
   public MailMessageBuilder body(String mimeType, File bodyFile) throws IOException {
     this.body = FileUtils.readTextFile(bodyFile);
     this.bodyMimeType = mimeType;
+    this.plainTextAlternative = null;
     return this;
   }
 
@@ -260,6 +269,23 @@ public class MailMessageBuilder implements AutoCloseable {
   public MailMessageBuilder body(File bodyFile) throws IOException {
     this.body = FileUtils.readTextFile(bodyFile);
     this.bodyMimeType = HttpUtils.getMimeType(bodyFile);
+    this.plainTextAlternative = null;
+    return this;
+  }
+
+  /**
+   * Set an HTML body together with a plain-text alternative, sent as {@code multipart/alternative}.
+   * Mail clients that cannot show HTML show the plain text instead.
+   * Setting any other body afterward removes the plain-text alternative.
+   *
+   * @param plainText The plain-text alternative.
+   * @param html The HTML body.
+   * @return This builder.
+   */
+  public MailMessageBuilder alternativeBody(String plainText, String html) {
+    this.body = html;
+    this.bodyMimeType = "text/html";
+    this.plainTextAlternative = plainText;
     return this;
   }
 
@@ -287,7 +313,7 @@ public class MailMessageBuilder implements AutoCloseable {
     if (this.to.isEmpty()) {
       throw new ConfigurationException("to", this.to, "At least one 'to' address must be provided");
     }
-    MailMessage msg = new MailMessage(this.from, this.replyTo, this.to, this.cc, this.bcc, this.subject, this.body, this.bodyMimeType, this.attachments);
+    MailMessage msg = new MailMessage(this.from, this.replyTo, this.to, this.cc, this.bcc, this.subject, this.body, this.bodyMimeType, this.plainTextAlternative, this.attachments);
     return msg;
   }
 

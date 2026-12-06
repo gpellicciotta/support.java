@@ -18,6 +18,10 @@ public class MailMessage {
   // <editor-fold desc="Construction">
 
   MailMessage(MailAddress from, MailAddress replyTo, List<MailAddress> to, List<MailAddress> cc, List<MailAddress> bcc, String subject, String body, String bodyMimeType, List<MailAttachment> attachments) {
+    this(from, replyTo, to, cc, bcc, subject, body, bodyMimeType, null, attachments);
+  }
+
+  MailMessage(MailAddress from, MailAddress replyTo, List<MailAddress> to, List<MailAddress> cc, List<MailAddress> bcc, String subject, String body, String bodyMimeType, String plainTextAlternative, List<MailAttachment> attachments) {
     assert from != null;
     assert to != null;
     assert to.size() > 0;
@@ -33,6 +37,7 @@ public class MailMessage {
     this.subject = subject;
     this.body = body;
     this.bodyMimeType = bodyMimeType;
+    this.plainTextAlternative = plainTextAlternative;
     this.attachments = new ArrayList<>(attachments);
   }
 
@@ -95,6 +100,7 @@ public class MailMessage {
 
   private final String body;
   private final String bodyMimeType;
+  private final String plainTextAlternative;
 
   /**
    * @return The message body text.
@@ -108,6 +114,13 @@ public class MailMessage {
    */
   public String getBodyMimeType() {
     return this.bodyMimeType;
+  }
+
+  /**
+   * @return The plain-text alternative of an HTML body, or {@code null} when the message has none.
+   */
+  public String getPlainTextAlternative() {
+    return this.plainTextAlternative;
   }
 
   private final List<MailAttachment> attachments;
@@ -148,8 +161,9 @@ public class MailMessage {
   }
 
   /**
-   * Convert to a JavaMail message. A multipart message is produced if there are attachments or the body is not
-   * {@code text/plain}; otherwise a single-part UTF-8 text message.
+   * Convert to a JavaMail message. A body with a plain-text alternative becomes a UTF-8 {@code multipart/alternative},
+   * nested in a {@code multipart/mixed} when there are attachments. Otherwise a multipart message is produced if
+   * there are attachments or the body is not {@code text/plain}, and a single-part UTF-8 text message if not.
    *
    * @param session The mail session to create the message in.
    * @param xMailerHeader If non-null, an {@code X-Mailer} header with this value is set.
@@ -184,7 +198,32 @@ public class MailMessage {
       mimeMsg.addRecipient(BCC, bcc.toInternetAddress());
     }
     mimeMsg.setSubject(this.getSubject());
-    if (!this.getAttachments().isEmpty() || !this.getBodyMimeType().equals("text/plain")) {
+    if (this.getPlainTextAlternative() != null) {
+      MimeMultipart alternative = new MimeMultipart("alternative");
+      MimeBodyPart plainPart = new MimeBodyPart();
+      plainPart.setText(this.getPlainTextAlternative(), "UTF-8", "plain");
+      alternative.addBodyPart(plainPart);
+      MimeBodyPart htmlPart = new MimeBodyPart();
+      htmlPart.setText(this.getBody(), "UTF-8", "html");
+      alternative.addBodyPart(htmlPart);
+      if (this.getAttachments().isEmpty()) {
+        mimeMsg.setContent(alternative);
+      }
+      else {
+        Multipart mixed = new MimeMultipart("mixed");
+        MimeBodyPart bodyPart = new MimeBodyPart();
+        bodyPart.setContent(alternative);
+        mixed.addBodyPart(bodyPart);
+        for (MailAttachment attachment : this.getAttachments()) {
+          MimeBodyPart attachmentPart = new MimeBodyPart();
+          attachmentPart.attachFile(attachment.getFile());
+          attachmentPart.setFileName(attachment.getName());
+          mixed.addBodyPart(attachmentPart);
+        }
+        mimeMsg.setContent(mixed);
+      }
+    }
+    else if (!this.getAttachments().isEmpty() || !this.getBodyMimeType().equals("text/plain")) {
       Multipart multipart = new MimeMultipart();
       // First part is body text
       MimeBodyPart messagePart = new MimeBodyPart();
