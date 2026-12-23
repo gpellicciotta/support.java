@@ -5,7 +5,7 @@ The intention is for this library to have as few third-party dependencies as pos
 down-stream users with these same dependencies.
 
 Published as a Maven package on [GitHub Packages](https://github.com/gpellicciotta/support.java/packages),
-licensed under the [MIT License](LICENSE.md). Requires JDK 25 or later.
+licensed under the [MIT License](LICENSE.md) (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)). Requires JDK 25 or later.
 
 ## Using the Library
 Add the GitHub Packages repository and the dependency to your `build.gradle`:

@@ -16,6 +16,7 @@ All releases are available on [GitHub Packages](https://github.com/gpellicciotta
 ---
 
 ## v1.2.1-pre
+- Docs: Normalized [LICENSE.md](LICENSE.md) to the shared MIT text and added [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ---
 
